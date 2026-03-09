@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: payment
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:payment_db}?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: update
+#    properties:
+#      hibernate:
+#        dialect: org.hibernate.dialect.MySQL8Dialect
+
+server:
+  port: 8099
+
+payment:
+  razorpay:
+    key-id: ${RAZORPAY_KEY_ID}
+    key-secret: ${RAZORPAY_KEY_SECRET}
+#    webhook-secret: ${RAZORPAY_WEBHOOK_SECRET}
+#  stripe:
+#    secret-key: ${STRIPE_SECRET_KEY}
+#  paypal:
+#    client-id: ${PAYPAL_CLIENT_ID}
+#    client-secret: ${PAYPAL_CLIENT_SECRET}
