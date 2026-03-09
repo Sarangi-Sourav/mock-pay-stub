@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Checkout</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+          --bg: #0a0a0a;
+          --surface: #111111;
+          --surface2: #1a1a1a;
+          --border: #2a2a2a;
+          --accent: #e8ff47;
+          --accent2: #47ffb2;
+          --text: #f0f0f0;
+          --muted: #666;
+          --danger: #ff4747;
+          --success: #47ffb2;
+        }
+
+        body {
+          font-family: 'Syne', sans-serif;
+          background: var(--bg);
+          color: var(--text);
+          min-height: 100vh;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 24px;
+          overflow-x: hidden;
+        }
+
+        /* Background grid */
+        body::before {
+          content: '';
+          position: fixed;
+          inset: 0;
+          background-image:
+            linear-gradient(rgba(232,255,71,0.03) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(232,255,71,0.03) 1px, transparent 1px);
+          background-size: 48px 48px;
+          pointer-events: none;
+          z-index: 0;
+        }
+
+        .wrapper {
+          width: 100%;
+          max-width: 460px;
+          position: relative;
+          z-index: 1;
+        }
+
+        /* Header */
+        .header {
+          margin-bottom: 32px;
+        }
+
+        .brand {
+          font-size: 11px;
+          font-family: 'DM Mono', monospace;
+          letter-spacing: 0.2em;
+          color: var(--muted);
+          text-transform: uppercase;
+          margin-bottom: 8px;
+        }
+
+        .header h1 {
+          font-size: 36px;
+          font-weight: 800;
+          line-height: 1;
+          letter-spacing: -1px;
+        }
+
+        .header h1 span {
+          color: var(--accent);
+        }
+
+        /* Card */
+        .card {
+          background: var(--surface);
+          border: 1px solid var(--border);
+          border-radius: 16px;
+          overflow: hidden;
+          position: relative;
+        }
+
+        .card::before {
+          content: '';
+          position: absolute;
+          top: 0; left: 0; right: 0;
+          height: 1px;
+          background: linear-gradient(90deg, transparent, var(--accent), transparent);
+          opacity: 0.5;
+        }
+
+        /* Order Summary */
+        .order-summary {
+          padding: 24px;
+          border-bottom: 1px solid var(--border);
+          background: var(--surface2);
+        }
+
+        .summary-label {
+          font-size: 10px;
+          font-family: 'DM Mono', monospace;
+          letter-spacing: 0.18em;
+          color: var(--muted);
+          text-transform: uppercase;
+          margin-bottom: 16px;
+        }
+
+        .order-item {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 10px 0;
+          border-bottom: 1px solid var(--border);
+          font-size: 14px;
+        }
+
+        .order-item:last-child { border-bottom: none; }
+
+        .item-name { color: var(--text); font-weight: 600; }
+        .item-desc { color: var(--muted); font-size: 12px; margin-top: 2px; font-family: 'DM Mono', monospace; }
+        .item-price {
+          font-family: 'DM Mono', monospace;
+          font-size: 14px;
+          color: var(--accent);
+          font-weight: 500;
+        }
+
+        .total-row {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding-top: 16px;
+          margin-top: 4px;
+        }
+
+        .total-label {
+          font-size: 12px;
+          font-family: 'DM Mono', monospace;
+          color: var(--muted);
+          letter-spacing: 0.1em;
+        }
+
+        .total-amount {
+          font-size: 28px;
+          font-weight: 800;
+          letter-spacing: -1px;
+          color: var(--text);
+        }
+
+        .total-amount sup {
+          font-size: 14px;
+          font-weight: 600;
+          vertical-align: super;
+          margin-right: 2px;
+          color: var(--muted);
+        }
+
+        /* Form */
+        .form-section {
+          padding: 24px;
+        }
+
+        .form-group {
+          margin-bottom: 16px;
+        }
+
+        label {
+          display: block;
+          font-size: 10px;
+          font-family: 'DM Mono', monospace;
+          letter-spacing: 0.15em;
+          color: var(--muted);
+          text-transform: uppercase;
+          margin-bottom: 8px;
+        }
+
+        input, select {
+          width: 100%;
+          background: var(--surface2);
+          border: 1px solid var(--border);
+          border-radius: 8px;
+          padding: 12px 14px;
+          font-family: 'DM Mono', monospace;
+          font-size: 14px;
+          color: var(--text);
+          outline: none;
+          transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus, select:focus {
+          border-color: var(--accent);
+          box-shadow: 0 0 0 3px rgba(232,255,71,0.08);
+        }
+
+        input::placeholder { color: var(--muted); }
+
+        input.error { border-color: var(--danger); }
+
+        .error-msg {
+          font-size: 11px;
+          font-family: 'DM Mono', monospace;
+          color: var(--danger);
+          margin-top: 6px;
+          display: none;
+        }
+
+        .error-msg.show { display: block; }
+
+        /* Pay button */
+        .pay-btn {
+          width: 100%;
+          padding: 16px;
+          background: var(--accent);
+          color: #0a0a0a;
+          border: none;
+          border-radius: 10px;
+          font-family: 'Syne', sans-serif;
+          font-size: 15px;
+          font-weight: 800;
+          letter-spacing: 0.05em;
+          cursor: pointer;
+          margin-top: 8px;
+          position: relative;
+          overflow: hidden;
+          transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .pay-btn.secondary {
+            background: var(--surface2);
+            color: var(--text);
+            border: 1px solid var(--border);
+            margin-top: 16px;
+        }
+
+        .pay-btn.secondary:hover {
+            background: var(--border);
+            color: var(--text);
+        }
+
+        .pay-btn::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+          opacity: 0;
+          transition: opacity 0.2s;
+        }
+
+        .pay-btn:hover:not(:disabled) {
+          transform: translateY(-1px);
+          box-shadow: 0 8px 24px rgba(232,255,71,0.25);
+        }
+
+        .pay-btn:hover:not(:disabled)::before { opacity: 1; }
+        .pay-btn:active:not(:disabled) { transform: translateY(0); }
+
+        .pay-btn:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+
+        .btn-content { display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+        /* Loader spinner */
+        .spinner {
+          width: 16px; height: 16px;
+          border: 2px solid rgba(0,0,0,0.3);
+          border-top-color: #0a0a0a;
+          border-radius: 50%;
+          animation: spin 0.7s linear infinite;
+          display: none;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .pay-btn.loading .spinner { display: block; }
+        .pay-btn.loading .btn-text { opacity: 0.7; }
+
+        /* Status messages */
+        .status-box {
+          margin: 0 24px 24px;
+          padding: 14px 16px;
+          border-radius: 10px;
+          font-family: 'DM Mono', monospace;
+          font-size: 13px;
+          display: none;
+          align-items: flex-start;
+          gap: 10px;
+          line-height: 1.5;
+        }
+
+        .status-box.show { display: flex; }
+
+        .status-box.success {
+          background: rgba(71,255,178,0.08);
+          border: 1px solid rgba(71,255,178,0.25);
+          color: var(--success);
+        }
+
+        .status-box.error {
+          background: rgba(255,71,71,0.08);
+          border: 1px solid rgba(255,71,71,0.25);
+          color: var(--danger);
+        }
+
+        .status-box.info {
+          background: rgba(232,255,71,0.06);
+          border: 1px solid rgba(232,255,71,0.2);
+          color: var(--accent);
+        }
+
+        .status-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+        /* Security badge */
+        .security-badge {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+          padding: 12px 24px;
+          border-top: 1px solid var(--border);
+          font-family: 'DM Mono', monospace;
+          font-size: 10px;
+          color: var(--muted);
+          letter-spacing: 0.1em;
+        }
+
+        .lock-icon { font-size: 11px; }
+
+        /* Transaction ID display */
+        .txn-id {
+          font-family: 'DM Mono', monospace;
+          font-size: 11px;
+          color: var(--muted);
+          margin-top: 4px;
+          word-break: break-all;
+        }
+
+        /* Fade-in animation */
+        @keyframes fadeUp {
+          from { opacity: 0; transform: translateY(16px); }
+          to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .wrapper { animation: fadeUp 0.5s ease forwards; }
+
+        /* Success state overlay */
+        .success-overlay {
+          display: none;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          padding: 48px 24px;
+          text-align: center;
+        }
+
+        .success-overlay.show { display: flex; }
+        .form-content.hide { display: none; }
+
+        .checkmark {
+          width: 64px; height: 64px;
+          background: var(--accent);
+          border-radius: 50%;
+          display: flex; align-items: center; justify-content: center;
+          font-size: 28px;
+          margin-bottom: 20px;
+          animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes pop {
+          from { transform: scale(0); opacity: 0; }
+          to   { transform: scale(1); opacity: 1; }
+        }
+
+        .success-title {
+          font-size: 24px;
+          font-weight: 800;
+          margin-bottom: 8px;
+          letter-spacing: -0.5px;
+        }
+
+        .success-sub {
+          font-family: 'DM Mono', monospace;
+          font-size: 12px;
+          color: var(--muted);
+          margin-bottom: 24px;
+          line-height: 1.6;
+        }
+
+        .success-details {
+          background: var(--surface2);
+          border: 1px solid var(--border);
+          border-radius: 10px;
+          padding: 16px;
+          width: 100%;
+          text-align: left;
+        }
+
+        .detail-row {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 6px 0;
+          font-family: 'DM Mono', monospace;
+          font-size: 12px;
+        }
+
+        .detail-row:not(:last-child) { border-bottom: 1px solid var(--border); }
+        .detail-key { color: var(--muted); }
+        .detail-val { color: var(--text); font-weight: 500; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .detail-val.green { color: var(--accent2); }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+    <div class="header">
+        <div class="brand">Secure Checkout</div>
+        <h1>Complete your<br/><span>payment.</span></h1>
+    </div>
+
+    <div class="card">
+
+        <!-- Order Summary -->
+        <div class="order-summary">
+            <div class="summary-label">Order Summary</div>
+            <div class="order-item">
+                <div>
+                    <div class="item-name">Pro Plan — Annual</div>
+                    <div class="item-desc">12 months · Unlimited access</div>
+                </div>
+                <div class="item-price">₹4,500</div>
+            </div>
+            <div class="order-item">
+                <div>
+                    <div class="item-name">Setup Fee</div>
+                    <div class="item-desc">One-time</div>
+                </div>
+                <div class="item-price">₹500</div>
+            </div>
+            <div class="total-row">
+                <div class="total-label">TOTAL DUE</div>
+                <div class="total-amount"><sup>₹</sup>5,000</div>
+            </div>
+        </div>
+
+        <!-- Form Content -->
+        <div class="form-content" id="formContent">
+            <div class="form-section">
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" placeholder="Rahul Sharma" autocomplete="name"/>
+                    <div class="error-msg" id="nameErr">Please enter your full name</div>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" placeholder="rahul@example.com" autocomplete="email"/>
+                    <div class="error-msg" id="emailErr">Please enter a valid email</div>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" placeholder="+91 98765 43210" autocomplete="tel"/>
+                    <div class="error-msg" id="phoneErr">Please enter a valid phone number</div>
+                </div>
+                <div class="form-group">
+                    <label for="gateway">Payment Method</label>
+                    <select id="gateway">
+                        <option value="RAZORPAY">Razorpay</option>
+                        <option value="STRIPE" disabled>Stripe (Coming Soon)</option>
+                        <option value="PAYPAL" disabled>PayPal (Coming Soon)</option>
+                    </select>
+                </div>
+
+                <button class="pay-btn" id="payBtn" onclick="initiatePayment()">
+                    <div class="btn-content">
+                        <div class="spinner"></div>
+                        <span class="btn-text">Pay ₹5,000 Securely</span>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Status box sits outside form-section but inside form-content -->
+            <div class="status-box" id="statusBox">
+                <span class="status-icon" id="statusIcon"></span>
+                <div id="statusText"></div>
+            </div>
+        </div>
+
+        <!-- Success Overlay (replaces form on success) -->
+        <div class="success-overlay" id="successOverlay">
+            <div class="checkmark">✓</div>
+            <div class="success-title">Payment Successful!</div>
+            <div class="success-sub">Your payment has been verified<br/>and your order is confirmed.</div>
+            <div class="success-details">
+                <div class="detail-row">
+                    <span class="detail-key">Status</span>
+                    <span class="detail-val green" id="detailStatus">SUCCESS</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-key">Payment ID</span>
+                    <span class="detail-val" id="detailPaymentId">—</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-key">Order ID</span>
+                    <span class="detail-val" id="detailOrderId">—</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-key">Amount</span>
+                    <span class="detail-val" id="detailAmount">₹5,000</span>
+                </div>
+            </div>
+            
+            <button class="pay-btn secondary" id="refundBtn" onclick="initiateRefund()">
+                <div class="btn-content">
+                    <div class="spinner"></div>
+                    <span class="btn-text">Request Refund</span>
+                </div>
+            </button>
+        </div>
+
+        <div class="security-badge">
+            <span class="lock-icon">🔒</span>
+            256-bit SSL · Secured by Razorpay
+        </div>
+    </div>
+</div>
+
+<script>
+    // ─── CONFIGURATION ────────────────────────────────────────────────────────
+    const CONFIG = {
+      backendUrl: 'http://localhost:8099',
+      amount: 500000,          // Amount in paise (₹5000 = 500000 paise)
+      currency: 'INR',
+      description: 'Pro Plan Annual Subscription'
+    };
+
+    // ─── HELPERS ──────────────────────────────────────────────────────────────
+    function showStatus(type, icon, html) {
+      const box = document.getElementById('statusBox');
+      box.className = `status-box show ${type}`;
+      document.getElementById('statusIcon').textContent = icon;
+      document.getElementById('statusText').innerHTML = html;
+    }
+
+    function clearStatus() {
+      document.getElementById('statusBox').className = 'status-box';
+    }
+
+    function setLoading(loading, btnId = 'payBtn') {
+      const btn = document.getElementById(btnId);
+      btn.disabled = loading;
+      btn.classList.toggle('loading', loading);
+    }
+
+    function validateForm() {
+      let valid = true;
+
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+
+      // Name
+      const nameInput = document.getElementById('name');
+      const nameErr = document.getElementById('nameErr');
+      if (name.length < 2) {
+        nameInput.classList.add('error');
+        nameErr.classList.add('show');
+        valid = false;
+      } else {
+        nameInput.classList.remove('error');
+        nameErr.classList.remove('show');
+      }
+
+      // Email
+      const emailInput = document.getElementById('email');
+      const emailErr = document.getElementById('emailErr');
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        emailInput.classList.add('error');
+        emailErr.classList.add('show');
+        valid = false;
+      } else {
+        emailInput.classList.remove('error');
+        emailErr.classList.remove('show');
+      }
+
+      // Phone
+      const phoneInput = document.getElementById('phone');
+      const phoneErr = document.getElementById('phoneErr');
+      const phoneClean = phone.replace(/[\s\-\+]/g, '');
+      if (phoneClean.length < 10 || !/^\d+$/.test(phoneClean)) {
+        phoneInput.classList.add('error');
+        phoneErr.classList.add('show');
+        valid = false;
+      } else {
+        phoneInput.classList.remove('error');
+        phoneErr.classList.remove('show');
+      }
+
+      return valid;
+    }
+
+    // ─── STEP 1: Call your Spring Boot backend to create Razorpay order ───────
+    async function initiatePayment() {
+      clearStatus();
+      if (!validateForm()) return;
+
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const gateway = document.getElementById('gateway').value;
+
+      setLoading(true);
+      showStatus('info', '⏳', 'Creating your order...');
+
+      try {
+        const response = await fetch(`${CONFIG.backendUrl}/api/v1/payments/initiate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            amount: CONFIG.amount,
+            currency: CONFIG.currency,
+            email: email,
+            customerPhone: phone,
+            description: CONFIG.description,
+            gateway: gateway,
+            metadata: { source: 'web-checkout' }
+          })
+        });
+
+        if (!response.ok) {
+          const err = await response.json().catch(() => ({}));
+          throw new Error(err.message || `Server error: ${response.status}`);
+        }
+
+        const orderData = await response.json();
+
+        if (gateway === 'RAZORPAY') {
+            openRazorpayCheckout(orderData, email, phone);
+        } else {
+            setLoading(false);
+            showStatus('info', '⚠️', `Frontend integration for ${gateway} is coming soon.`);
+        }
+
+      } catch (err) {
+        setLoading(false);
+        showStatus('error', '✕', `Failed to create order.<br/><small>${err.message}</small>`);
+      }
+    }
+
+    // ─── STEP 2: Open Razorpay checkout modal ─────────────────────────────────
+    function openRazorpayCheckout(orderData, email, phone) {
+      const name = document.getElementById('name').value.trim();
+
+      const options = {
+        key: orderData.razorpayKeyId,              // From your backend PaymentResult
+        amount: CONFIG.amount,
+        currency: CONFIG.currency,
+        name: 'SVCorp',
+        description: CONFIG.description,
+        order_id: orderData.gatewayOrderId,        // Razorpay order ID from your backend
+
+        prefill: {
+          name: name,
+          email: email,
+          contact: phone
+        },
+
+        theme: { color: '#e8ff47' },
+
+        modal: {
+          ondismiss: function() {
+            setLoading(false);
+            showStatus('info', '⚠️', 'Payment cancelled. You can try again.');
+          }
+        },
+
+        // ─── STEP 3: Razorpay calls this after payment ──────────────────────
+        handler: function(razorpayResponse) {
+          /*
+            razorpayResponse contains:
+              razorpay_order_id   → your gatewayOrderId
+              razorpay_payment_id → the payment ID
+              razorpay_signature  → HMAC signature to verify on backend
+          */
+          verifyPayment(
+            razorpayResponse.razorpay_order_id,
+            razorpayResponse.razorpay_payment_id,
+            razorpayResponse.razorpay_signature
+          );
+        }
+      };
+
+      const rzp = new Razorpay(options);
+
+      rzp.on('payment.failed', function(response) {
+        setLoading(false);
+        showStatus('error', '✕',
+          `Payment failed: ${response.error.description}<br/>
+           <small>Code: ${response.error.code}</small>`
+        );
+      });
+
+      rzp.open();
+      setLoading(false);
+    }
+
+    // ─── STEP 4: Send signature to your Spring Boot backend to verify ─────────
+    async function verifyPayment(gatewayOrderId, gatewayPaymentId, signature) {
+      showStatus('info', '⏳', 'Verifying your payment...');
+      setLoading(true);
+      const gateway = document.getElementById('gateway').value;
+
+      try {
+        const response = await fetch(`${CONFIG.backendUrl}/api/v1/payments/confirm`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            gateway: gateway,
+            gatewayOrderId: gatewayOrderId,
+            gatewayPaymentId: gatewayPaymentId,
+            signature: signature
+          })
+        });
+
+        if (!response.ok) {
+          const err = await response.json().catch(() => ({}));
+          throw new Error(err.message || `Verification failed: ${response.status}`);
+        }
+
+        const result = await response.json();
+
+        if (result.success) {
+          showSuccessScreen(result, gatewayOrderId, gatewayPaymentId);
+        } else {
+          setLoading(false);
+          showStatus('error', '✕',
+            `Payment verification failed.<br/>
+             <small>${result.errorMessage || 'Please contact support.'}</small>`
+          );
+        }
+      } catch (err) {
+        setLoading(false);
+        showStatus('error', '✕', `Verification error.<br/><small>${err.message}</small>`);
+      }
+    }
+
+    function showSuccessScreen(result, orderId, paymentId) {
+      document.getElementById('formContent').classList.add('hide');
+      document.getElementById('successOverlay').classList.add('show');
+
+      document.getElementById('detailStatus').textContent = result.status;
+      document.getElementById('detailPaymentId').textContent = paymentId;
+      document.getElementById('detailOrderId').textContent = orderId;
+      
+      // Store for refund
+      window.lastPaymentId = paymentId;
+    }
+
+    // ─── STEP 5: Refund Logic ─────────────────────────────────────────────────
+    async function initiateRefund() {
+        if (!window.lastPaymentId) return;
+        
+        const btn = document.getElementById('refundBtn');
+        const originalText = btn.innerHTML;
+        
+        setLoading(true, 'refundBtn');
+        
+        try {
+            const gateway = document.getElementById('gateway').value;
+            const response = await fetch(`${CONFIG.backendUrl}/api/v1/payments/refund`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    gateway: gateway,
+                    gatewayPaymentId: window.lastPaymentId,
+                    amount: CONFIG.amount,
+                    reason: "User requested refund from UI"
+                })
+            });
+
+            const result = await response.json();
+            
+            if (result.success) {
+                document.getElementById('detailStatus').textContent = 'REFUNDED';
+                document.getElementById('detailStatus').style.color = '#ff4747'; // Red color
+                btn.innerHTML = '<span class="btn-text">Refund Processed</span>';
+                btn.disabled = true;
+                alert('Refund processed successfully!');
+            } else {
+                alert('Refund failed: ' + result.errorMessage);
+                setLoading(false, 'refundBtn');
+            }
+        } catch (e) {
+            alert('Error processing refund');
+            setLoading(false, 'refundBtn');
+        }
+    }
+</script>
+</body>
+</html>
